@@ -160,59 +160,11 @@ project-root/
 
 ---
 
-## 🚀 Getting Started
+## 🌐 Running the Web Application
 
-### 1. Clone the Repository
+Instructions for setting up and running the web application can be found here:
 
-```bash
-git clone <your-repository-link>
-cd <project-folder>
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure Oracle Database Connection
-
-Update your database credentials inside the configuration file.
-
-Example:
-
-```javascript
-user: "your_username",
-password: "your_password",
-connectString: "your_oracle_connection"
-```
-
----
-
-### 4. Run SQL Setup Scripts
-
-Execute:
-
-```sql
-setup.sql
-insert.sql
-```
-
-to create and populate the database.
-
----
-
-### 5. Start the Server
-
-```bash
-node server.js
-```
-
-or
-
-```bash
-npm start
-```
+➡️ [`CPSC304_Node_Project-main/README.md`](./CPSC304_Node_Project-main/README.md)
 
 ---
 
