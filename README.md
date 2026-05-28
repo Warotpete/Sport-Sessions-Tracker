@@ -1,4 +1,4 @@
-# 🏅 Athletic Performance Analysis System
+# 🏅 Sport Sessions Tracker
 
 A full-stack database application developed for **CPSC 304 – Introduction to Relational Databases** at the University of British Columbia.
 
