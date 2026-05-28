@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
+    <link rel="stylesheet" href="styles.css">
+
+    <title>Database Application</title>
+</head>
+<body>
+    <!-- Display the current status of the database connection. 
+         !!HERE TO HELP U DEBUGGING, NOT REQUIRED IN YOUR OWN PROJECT!!
+         -->
+    <nav class="navbar">
+        <div class="nav-brand">Athlete Tracker</div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link active">Athletes</a>
+            <a href="sessions.html" class="nav-link">Sessions &amp; Analytics</a>
+        </div>
+        <div class="nav-status">
+            DB: <span id="dbStatus">connecting...</span>
+            <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="">
+        </div>
+    </nav>
+
+    <br><hr><br>
+
+    <div class="page-content">
+        <section class="card">
+            <h2>Add Athlete</h2>
+            <form id="addAthleteForm" class="form-row">
+                <label>ID <input type="number" id="athleteId" name="id" required style="width:80px;"></label>
+                <label>Name <input type="text" id="athleteName" name="name" required style="width:140px;"></label>
+                <label>Age <input type="number" id="athleteAge" name="age" required style="width:70px;"></label>
+                <label>Height (m) <input type="number" id="athleteHeight" name="height" step="0.01" required style="width:90px;"></label>
+                <label>Weight (kg) <input type="number" id="athleteWeight" name="weight" required style="width:90px;"></label>
+                <button type="submit">Add</button>
+                <span id="addAthleteMsg"></span>
+            </form>
+        </section>
+
+        <!-- Show 'Demotable'. 
+            Data will be fetched and inserted here dynamically using JavaScript. -->
+        <section class="card">
+            <h2>All Athletes</h2>
+
+            <!-- COLUMN SELECTOR -->
+            <p class="section-desc">Choose columns to display and drag to reorder. Filter by any combination of conditions.</p>
+            <div id="projectionRow" class="projection-row">
+                <div class="proj-item" draggable="true" data-col="id">
+                    ⠿ <input type="checkbox" value="id" checked> ID
+                </div>
+                <div class="proj-item" draggable="true" data-col="name">
+                    ⠿ <input type="checkbox" value="name" checked> Name
+                </div>
+                <div class="proj-item" draggable="true" data-col="age">
+                    ⠿ <input type="checkbox" value="age" checked> Age
+                </div>
+                <div class="proj-item" draggable="true" data-col="height">
+                    ⠿ <input type="checkbox" value="height" checked> Height
+                </div>
+                <div class="proj-item" draggable="true" data-col="weight">
+                    ⠿ <input type="checkbox" value="weight" checked> Weight
+                </div>
+            </div>
+
+            <!-- FILTER ROWS -->
+            <div id="filterRows" style="margin-bottom:6px;"></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+                <button type="button" onclick="addFilterRow('AND')"
+                        style="background:#2980b9;padding:6px 12px;font-size:0.85rem;">+ AND</button>
+                <button type="button" onclick="addFilterRow('OR')"
+                        style="background:#f39c12;padding:6px 12px;font-size:0.85rem;">+ OR</button>
+                <button type="button" onclick="clearAllFilters()"
+                        style="background:#888;padding:6px 12px;font-size:0.85rem;">Clear</button>
+            </div>
+
+            <form id="athleteTableForm">
+                <button type="submit">Apply</button>
+            </form>
+
+            <div id="selectionCount" class="msg" style="margin-top:8px;"></div>
+
+            <div id="athleteTableWrapper" style="max-height: 400px; overflow-y: auto; margin-top: 8px;">
+                <table id="projectionResultTable">
+                    <thead><tr></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Manage Athletes</h2>
+            <p>Search for an athlete to view and manage their data.</p>
+
+                <div style="position:relative;width:300px;">
+                    <input type="text" id="athleteSearchInput" placeholder="Type athlete name..."
+                        autocomplete="off">
+                    <div id="athleteSuggestions" style="
+                        position:absolute;top:100%;left:0;right:0;
+                        background:white;border:1px solid #ccc;border-top:none;
+                        border-radius:0 0 5px 5px;max-height:200px;overflow-y:auto;
+                        z-index:999;display:none;
+                    "></div>
+                </div>
+                <br>
+                <div id="athleteProfilePanel" style="display:none; margin-top:16px;">
+                    <h3 id="profileAthleteTitle" style="color:#206be3; border-bottom:2px solid #f0f0f0; padding-bottom:8px; margin-bottom:16px;"></h3>
+                    <input type="hidden" id="updateAthleteId">
+
+                    <!-- TOP ROW: Update Details -->
+                    <div style="background:#f8f9fb; border-radius:8px; padding:16px 20px; border:1px solid #e8eaed; margin-bottom:16px;">
+                        <h4 style="margin:0 0 10px 0;">Update Details</h4>
+                        <form id="updateAthleteForm" style="display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
+                            <label style="font-size:0.85rem; color:#555;">Age
+                                <input type="number" id="updateAge" required style="width:80px;">
+                            </label>
+                            <label style="font-size:0.85rem; color:#555;">Height (m)
+                                <input type="number" step="0.01" id="updateHeight" required style="width:90px;">
+                            </label>
+                            <label style="font-size:0.85rem; color:#555;">Weight (kg)
+                                <input type="number" step="0.1" id="updateWeight" required style="width:90px;">
+                            </label>
+                            <button type="submit" style="padding:10px 24px;">Update</button>
+                            <div id="updateAthleteMsg" class="msg"></div>
+                        </form>
+                    </div>
+
+                    <!-- BOTTOM ROW: 3 panels -->
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; align-items:start;">
+
+                        <!-- Sessions -->
+                        <div style="background:#f8f9fb; border-radius:8px; padding:20px; border:1px solid #e8eaed;">
+                            <h4 style="margin:0 0 10px 0;">Sessions</h4>
+                            <p style="font-size:0.82rem; color:#888; margin:0 0 8px 0;">Current participations:</p>
+                            <div style="max-height:140px; overflow-y:auto; margin-bottom:12px;">
+                                <table id="currentSessionsTable" style="font-size:0.82em;">
+                                    <thead><tr><th>ID</th><th>Date</th><th>Intensity</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                            <p style="font-size:0.82rem; color:#888; margin:0 0 6px 0;">Add a new session:</p>
+                            <form id="insertParticipation" style="display:flex; gap:8px; align-items:flex-end;">
+                                <label style="flex:1; font-size:0.85rem; color:#555;">Session ID
+                                    <input type="number" id="sessionId" required>
+                                </label>
+                                <button type="submit" style="padding:10px 14px;">Add</button>
+                            </form>
+                            <div id="insertParticipationMsg" class="msg"></div>
+                            <p style="font-size:0.82rem; color:#888; margin:8px 0 4px 0;">Available (not yet joined):</p>
+                            <div style="max-height:140px; overflow-y:auto;">
+                                <table id="sessionsTable" style="font-size:0.82em;">
+                                    <thead><tr><th>ID</th><th>Date</th><th>Intensity</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Daily Conditions -->
+                        <div style="background:#f8f9fb; border-radius:8px; padding:20px; border:1px solid #e8eaed;">
+                            <h4 style="margin:0 0 10px 0;">Daily Conditions</h4>
+                            <div style="max-height:150px; overflow-y:auto; margin-bottom:8px;">
+                                <table id="dailyConditionsTable" style="font-size:0.82em;">
+                                    <thead><tr><th>ID</th><th>Sleep</th><th>Health</th><th>Injury</th><th></th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                            <div id="deleteConditionMsg" class="msg"></div>
+                            <p style="font-size:0.82rem; color:#888; margin:8px 0 4px 0;">Add record:</p>
+                            <form id="insertConditionForm">
+                                <label style="font-size:0.85rem; color:#555;">Sleep
+                                    <select id="newConditionSleep">
+                                        <option>Excellent</option><option>Good</option>
+                                        <option>Fair</option><option>Poor</option>
+                                    </select>
+                                </label>
+                                <label style="font-size:0.85rem; color:#555;">Health
+                                    <select id="newConditionHealth">
+                                        <option>Healthy</option><option>Fatigued</option>
+                                        <option>Mild cold</option><option>Injured</option>
+                                    </select>
+                                </label>
+                                <label style="font-size:0.85rem; color:#555;">Injury notes
+                                    <input type="text" id="newConditionInjury" placeholder="None">
+                                </label>
+                                <button type="submit" style="margin-top:8px; width:100%;">Add</button>
+                            </form>
+                            <div id="insertConditionMsg" class="msg"></div>
+                        </div>
+
+                        <!-- Positions -->
+                        <div style="background:#f8f9fb; border-radius:8px; padding:20px; border:1px solid #e8eaed;">
+                            <h4 style="margin:0 0 10px 0;">Positions</h4>
+                            <label style="font-size:0.85rem; color:#555;">Sport
+                                <select id="sportSelect"></select>
+                            </label>
+                            <label style="font-size:0.85rem; color:#555;">Position
+                                <select id="positionSelect"></select>
+                            </label>
+                            <button id="addPositionBtn" style="margin-top:8px; width:100%;">Add Position</button>
+                            <div id="positionMsg" class="msg"></div>
+                            <p style="font-size:0.82rem; color:#888; margin:10px 0 4px 0;">Current positions:</p>
+                            <table id="positionTable" style="font-size:0.82em;">
+                                <thead><tr><th>Sport</th><th>Position</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <section class="card">
+            <h2>Manage Teams</h2>
+            <p class="section-desc">
+                Click <strong>Edit</strong> on any team to load it into the form.
+                <strong>Team Name</strong> must match an existing entry in TeamFormation — valid names
+                are shown in the dropdown. <strong>Team Size</strong> is a free integer field.
+            </p>
+
+                <table id="teamsTable" style="width:100%; margin-bottom:16px;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Size</th>
+                            <th>Formation</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <form id="addTeamForm" class="form-row" style="width:100%; margin-bottom:16px;">
+                <label style="flex:1;">
+                    Team ID
+                    <input type="number" id="newTeamId" required placeholder="e.g. 10" style="width:100%;">
+                </label>
+                <label style="flex:1;">
+                    Team Name
+                    <input type="text" id="newTeamName" required placeholder="e.g. Team Zeta" style="width:100%;">
+                </label>
+                <label style="flex:1;">
+                    Team Size
+                    <input type="number" id="newTeamSize" min="1" required placeholder="e.g. 11" style="width:100%;">
+                </label>
+                <label style="flex:1;">
+                    Formation 
+                    <input type="text" id="newFormation" required placeholder="e.g. 4-3-3" style="width:100%;">
+                </label>
+                <button type="submit">Add Team</button>
+            </form>
+            <div id="addTeamMsg" class="msg"></div>
+                <form id="updateTeamForm" class="form-row" style="width:100%;">
+                    <input type="hidden" id="editTeamId">
+
+                    <label style="flex:1;">
+                        Editing Team
+                        <input type="text" id="editTeamIdDisplay" disabled
+                            placeholder="(select a team above)"
+                            style="background:#f0f0f0;width:100%;">
+                    </label>
+
+                    <label style="flex:1;">
+                        New Team Name
+                        <input type="text" id="editTeamName" required
+                            placeholder="e.g. Team Zeta"
+                            style="width:100%;">
+                    </label>
+
+                    <label style="flex:1;">
+                        New Team Size
+                        <input type="number" id="editTeamSize" min="1" required
+                            placeholder="e.g. 11" style="width:100%;">
+                    </label>
+
+                    <button type="submit">Update Team</button>
+                </form>
+
+            <div id="updateTeamMsg" class="msg"></div>
+        </section>
+    
+        <section class="card">
+            <h2>Well-Rounded Athletes</h2>
+            <p class="section-desc">
+                Uses relational division to find all athletes
+                who have participated in <strong>every sport</strong>
+            </p>
+            <button type="button" onclick="runDivision()">Find Athletes</button>
+            <br><br>
+            <table id="divisionTable">
+                <thead>
+                    <tr>
+                        <th>Athlete ID</th>
+                        <th>Athlete Name</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </div>
+
+    <br><hr><br> 
+    <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
+    <script src="scripts.js"></script>
+
+    <script>
+    // Sync the read-only display field when a team row is clicked
+    document.addEventListener('click', () => {
+        const id = document.getElementById('editTeamId').value;
+        const display = document.getElementById('editTeamIdDisplay');
+        if (display) display.value = id ? `Team ID: ${id}` : '(select a team above)';
+    });
+</script>
+
+</body>
+</html>

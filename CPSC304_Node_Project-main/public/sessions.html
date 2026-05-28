@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Athlete Tracker — Sessions</title>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-brand">Athlete Tracker</div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Athletes</a>
+            <a href="sessions.html" class="nav-link active">Sessions &amp; Analytics</a>
+        </div>
+        <div class="nav-status">
+            DB: <span id="dbStatus">connecting...</span>
+            <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="">
+        </div>
+    </nav>
+
+    <div class="page-content">
+
+        <!-- SECTION 1: ALL SESSIONS -->
+        <section class="card">
+            <h2>Add Session</h2>
+            <form id="addSessionForm" class="form-row">
+                <label>Session ID <input type="number" id="sessionIdInput" name="session_id" required style="width:80px;"></label>
+                <label>Date <input type="date" id="sessionDate" name="session_date" required style="width:140px;"></label>
+                <label>Time <input type="time" id="sessionTime" name="session_time" required style="width:120px;"></label>
+                <label>Duration (min) <input type="number" id="duration" name="duration" required style="width:90px;"></label>
+                <label>Intensity
+                    <select id="intensity" name="intensity" required style="width:100px;">
+                        <option>High</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                </label>
+                <label>Sport <input type="text" id="sport" name="sport" required style="width:110px;"></label>
+                <label>
+                    Athletes
+                    <select id="newSessionAthletes" style="width:150px;"></select>
+                </label>
+                <label>Type
+                    <select id="type" name="type" required style="width:100px;">
+                        <option value="casual">Casual</option>
+                        <option value="game">Game</option>
+                    </select>
+                </label>
+                <button type="submit">Add Session</button>
+                <span id="addSessionMsg"></span>
+            </form>
+
+            <h2 style="margin-top:24px;">All Sessions</h2>
+            <p class="section-desc">Every training session and game session logged in the system.</p>
+            <div id="sessionTableWrapper" style="max-height:400px; overflow-y:auto; margin-top:8px;">
+                <table id="sessionParticipationTable">
+                    <thead>
+                        <tr>
+                            <th>Session ID</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Duration (min)</th>
+                            <th>Intensity</th>
+                            <th>Athlete</th>
+                            <th>Sport</th>
+                            <th>Type</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Edit Session</h2>
+
+            <input type="hidden" id="editSessionId">
+
+            <div class="form-row">
+                <label>Date <input type="date" id="editDate"></label>
+                <label>Time <input type="time" id="editTime"></label>
+                <label>Duration <input type="number" id="editDuration"></label>
+                <label>Intensity
+                    <select id="editIntensity">
+                        <option>High</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                </label>
+                <label>Sport
+                    <select id="editSport" style="width:130px;">
+                        <option value="Soccer">Soccer</option>
+                        <option value="Basketball">Basketball</option>
+                        <option value="Badminton">Badminton</option>
+                        <option value="Tennis">Tennis</option>
+                        <option value="Volleyball">Volleyball</option>
+                        <option value="Boxing">Boxing</option>
+                        <option value="Swimming">Swimming</option>
+                    </select>
+                </label>
+                <label>Type
+                    <select id="editType">
+                        <option>Game</option>
+                        <option>Casual</option>
+                        <option>Training</option>
+                    </select>
+                </label>
+
+                <button onclick="updateSession()">Update Session</button>
+            </div>
+
+            <div id="updateSessionMsg" class="msg"></div>
+            <div id="manageAthleteMsg" class="msg"></div>
+
+            <h4>Manage Athletes</h4>
+
+            <select id="athleteSelect"></select>
+            <button onclick="addAthleteToSession()">Add</button>
+            <button onclick="removeAthleteFromSession()">Remove</button>
+
+            <div style="margin-top:10px;">
+                <strong>Current Athletes:</strong>
+                <table id="currentAthletesList">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Stat</th>
+                            <th>Points</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <h4>Performance</h4>
+
+            <div class="form-row">
+                <select id="perfAthleteSelect" style="width:180px;"></select>
+                <input type="text" id="perfName" placeholder="Stat" style="width:120px;">
+                <input type="number" id="perfPoints" placeholder="Pts" style="width:80px;">
+                <input type="number" id="perfRating" placeholder="Rating" style="width:90px;">
+                <button onclick="updatePerformance()">Update</button>
+            </div>
+
+            <h4>Location & Team</h4>
+
+            <div class="form-row">
+                <select id="locationSelect" style="width:180px;"></select>
+                <button onclick="updateLocation()">Update Location</button>
+
+                <select id="teamSelect" style="width:180px;"></select>
+                <button onclick="updateTeamSession()">Update Team</button>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SEARCH SESSIONS BY SPORT (JOIN) -->
+        <section class="card">
+            <h2>Search Sessions by Sport</h2>
+            <p class="section-desc">
+                Find which athletes participated in sessions for a given sport and intensity.
+                Searches across Athletes, Sessions, and Sports — provide at least one filter.
+            </p>
+            <form id="joinForm" onsubmit="runJoinQuery(event)" class="form-row">
+                <label>Sport
+                    <input type="text" id="joinSport" placeholder="e.g. Soccer" style="width:140px;">
+                </label>
+                <label>Intensity
+                    <select id="joinIntensity">
+                        <option value="Any">Any</option>
+                        <option>High</option>
+                        <option>Medium</option>
+                        <option>Low</option>
+                    </select>
+                </label>
+                <button type="submit">Search</button>
+            </form>
+            <div id="joinResultMsg" class="msg"></div>
+            <br>
+            <table id="joinResultTable">
+                <thead>
+                    <tr>
+                        <th>Athlete</th><th>Date</th><th>Time</th>
+                        <th>Intensity</th><th>Sport</th><th>Duration (min)</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- SECTION 3: TEAM COMPOSITION SUMMARY (GROUP BY) -->
+        <section class="card">
+            <h2>Team Composition Summary</h2>
+            <p class="section-desc">
+                For each team, shows its formation, how many athletes are on the roster,
+                and how many sessions it has been formed for.
+            </p>
+            <button onclick="runGroupBy()">Load Summary</button>
+            <br><br>
+            <table id="groupByTable">
+                <thead>
+                    <tr>
+                        <th>Team ID</th>
+                        <th>Team Name</th>
+                        <th>Formation</th>
+                        <th>Athletes</th>
+                        <th>Sessions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- SECTION 4: HIGH-RATED SPORTS (HAVING) -->
+        <section class="card">
+            <h2>Busy Locations</h2>
+            <p class="section-desc">
+                Locations that have hosted more than one session.
+                Shows whether the venue is indoor or outdoor.
+            </p>
+            <button onclick="runHaving()">Load Results</button>
+            <br><br>
+            <table id="havingTable">
+                <thead>
+                    <tr>
+                        <th>Location</th>
+                        <th>Indoor/Outdoor</th>
+                        <th>Sessions Hosted</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- SECTION 5: ABOVE-AVERAGE SCORING SPORTS (NESTED AGG) -->
+        <section class="card">
+            <h2>Active Athletes</h2>
+            <p class="section-desc">
+                Athletes who participate at or above the average session count.
+                Shows the most consistently active athletes in the system.
+            </p>
+            <button onclick="runNestedAggregation()">Load Results</button>
+            <br><br>
+            <table id="nestedAggTable">
+                <thead>
+                    <tr>
+                        <th>Athlete ID</th>
+                        <th>Name</th>
+                        <th>Sessions Attended</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+    </div><!-- end page-content -->
+
+    <footer class="footer">
+        <span>Athlete Performance Tracker · CPSC 304 Group 37</span>
+    </footer>
+
+    <script src="scripts.js"></script>
+
+</body>
+</html>
